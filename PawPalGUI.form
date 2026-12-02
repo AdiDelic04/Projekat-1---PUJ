@@ -42,7 +42,7 @@
               <text value="Name"/>
             </properties>
           </component>
-          <component id="1f018" class="javax.swing.JTextField" binding="textField1" default-binding="true">
+          <component id="1f018" class="javax.swing.JTextField" binding="textName">
             <constraints>
               <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="8" fill="1" indent="0" use-parent-layout="false">
                 <preferred-size width="150" height="-1"/>
@@ -58,7 +58,7 @@
               <text value="Age"/>
             </properties>
           </component>
-          <component id="fcc20" class="javax.swing.JTextField" binding="textField2" default-binding="true">
+          <component id="fcc20" class="javax.swing.JTextField" binding="textAge">
             <constraints>
               <grid row="1" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="8" fill="1" indent="0" use-parent-layout="false">
                 <preferred-size width="150" height="-1"/>
@@ -74,7 +74,7 @@
               <text value="Breed"/>
             </properties>
           </component>
-          <component id="eaf1c" class="javax.swing.JTextField" binding="textField3" default-binding="true">
+          <component id="eaf1c" class="javax.swing.JTextField" binding="textBreed">
             <constraints>
               <grid row="1" column="2" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="8" fill="1" indent="0" use-parent-layout="false">
                 <preferred-size width="150" height="-1"/>
@@ -90,7 +90,7 @@
               <text value="Status"/>
             </properties>
           </component>
-          <component id="c6936" class="javax.swing.JComboBox" binding="comboBox1" default-binding="true">
+          <component id="c6936" class="javax.swing.JComboBox" binding="comboStatus">
             <constraints>
               <grid row="1" column="3" row-span="1" col-span="1" vsize-policy="0" hsize-policy="2" anchor="8" fill="1" indent="0" use-parent-layout="false"/>
             </constraints>
@@ -110,7 +110,7 @@
               <text value="Size"/>
             </properties>
           </component>
-          <component id="716dd" class="javax.swing.JComboBox" binding="comboBox2" default-binding="true">
+          <component id="716dd" class="javax.swing.JComboBox" binding="comboSize">
             <constraints>
               <grid row="1" column="4" row-span="1" col-span="1" vsize-policy="0" hsize-policy="2" anchor="8" fill="1" indent="0" use-parent-layout="false"/>
             </constraints>
