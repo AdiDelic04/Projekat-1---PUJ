@@ -2,6 +2,8 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
+import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.Updates;
 import org.bson.Document;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -11,15 +13,15 @@ import java.awt.event.ActionListener;
 public class PawPalGUI {
     private JPanel panel1;
     private JTable table1;
-    private JTextField textName;
-    private JTextField textAge;
-    private JTextField textBreed;
+    private JTextField textIme;
+    private JTextField textGod;
+    private JTextField textRasa;
     private JComboBox comboStatus;
-    private JComboBox comboSize;
-    private JButton addButton;
-    private JButton updateButton;
-    private JButton deleteButton;
-    private JButton houseADogButton;
+    private JComboBox comboVelicina;
+    private JButton dodajButton;
+    private JButton azurirajButton;
+    private JButton izbrisiButton;
+    private JButton udomiButton;
     private JButton exportButton;
     private DefaultTableModel tableModel;
 
@@ -27,47 +29,110 @@ public class PawPalGUI {
 
     // konstruktor
     public PawPalGUI(){
-    String[] columns = {"ID","Name", "Age", "Breed", "Status", "Size"};
+    String[] columns = {"ID","Ime", "Godine", "Rasa", "Status", "Velicina"};
     tableModel = new DefaultTableModel(columns,0);
     table1.setModel(tableModel);
-    refreshTable();
-    // Action listener za add dugme, koji povlaci stvari koje su unese u textField i koje su odabrane u comboBoxu, i dodaje ih u bazu.
-        addButton.addActionListener(new ActionListener() {
+    osvjeziTabelu();
+
+    // Action listener za dodaj dugme, koji povlaci stvari koje su unese u textField i koje su odabrane u comboBoxu, i dodaje ih u bazu.
+        dodajButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                String name = textName.getText();
-                int age = Integer.parseInt(textAge.getText());
-                String breed = textBreed.getText();
+                String ime = textIme.getText();
+                int godine = Integer.parseInt(textGod.getText());
+                String rasa = textRasa.getText();
                 String status = String.valueOf(comboStatus.getSelectedItem());
-                String size = String.valueOf(comboSize.getSelectedItem());
-                int highestId = 0;
+                String velicina = String.valueOf(comboVelicina.getSelectedItem());
+                int najveciId = 0;
                 for(Document d : dogs.find()){
-                    Integer currentId = d.getInteger("ID");
-                    if(currentId != null && currentId > highestId){
-                        highestId = currentId;
+                    Integer trenutniId = d.getInteger("ID");
+                    if(trenutniId != null && trenutniId > najveciId){
+                        najveciId = trenutniId;
                     }
                 }
-                int id = highestId + 1;
+                int id = najveciId + 1;
 
-                Document add = new Document()
+                Document dodaj = new Document()
                         .append("ID",id)
-                        .append("Name",name)
-                        .append("Age",age)
-                        .append("Breed",breed)
+                        .append("Ime",ime)
+                        .append("Godine",godine)
+                        .append("Rasa",rasa)
                         .append("Status",status)
-                        .append("Size",size);
+                        .append("Velicina",velicina);
 
-                dogs.insertOne(add);
-                refreshTable();
+                dogs.insertOne(dodaj);
+                osvjeziTabelu();
+                textIme.setText("");
+                textRasa.setText("");
+                textGod.setText("");
+            }
+        });
+        // Action listener za obrisi dugme, provjeri da li je ista uneseno, ako ne vrati, provjeri, ako je unseno nesto sem ID-a tj. broja, ispise gresku, vrait.
+        izbrisiButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                while(true){
+                    String obrisi_id_unos = JOptionPane.showInputDialog("Unesite ID psa kojeg zelite izbrisati!");
+                    if(obrisi_id_unos == null){
+                        break;
+                    }
+                    if(obrisi_id_unos.isEmpty()){
+                        JOptionPane.showMessageDialog(null,"ID nije unesen!");
+                        continue;
+                    }
+                    int delete_id;
+                    try {
+                        delete_id = Integer.parseInt(obrisi_id_unos);
+                    } catch(NumberFormatException ex){
+                        JOptionPane.showMessageDialog(null,"Unesite ID");
+                        continue;
+                    }
+                    int potvrda = JOptionPane.showConfirmDialog(null,"Jeste li sigurni da zelite obrisati karton ovog psa?");
+                    if(potvrda != JOptionPane.YES_NO_OPTION){
+                        break;
+                    }
+                    dogs.deleteOne(Filters.eq("ID",delete_id));
+                    osvjeziTabelu();
+                    break;
+                }
+            }
+        });
+        udomiButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                while(true){
+                    String udomi_id_unos = JOptionPane.showInputDialog("Unesite ID psa kojem zelite promijeniti status na udomljen!");
+                    if(udomi_id_unos == null){
+                        break;
+                    }
+                    if(udomi_id_unos.isEmpty()){
+                        JOptionPane.showMessageDialog(null,"ID nije unesen!");
+                        continue;
+                    }
+                    int udomi_id;
+                    try {
+                        udomi_id = Integer.parseInt(udomi_id_unos);
+                    } catch(NumberFormatException ex){
+                        JOptionPane.showMessageDialog(null,"Unesite ID");
+                        continue;
+                    }
+                    int potvrda = JOptionPane.showConfirmDialog(null,"Jeste li sigurni da zelite promijeniti status ovog psa?");
+                    if(potvrda != JOptionPane.YES_NO_OPTION){
+                        break;
+                    }
+                    dogs.updateOne(Filters.eq("ID",udomi_id), Updates.set("Status","Udomljen"));
+                    osvjeziTabelu();
+                    break;
+                }
             }
         });
     }
 
     // Osvjezavanje tabele kada udemo u program, i koristiti cu ovo za osvjezavanje nakon koristenja buttona
-    public void refreshTable(){
+    public void osvjeziTabelu(){
         tableModel.setRowCount(0);
         for(Document doc : dogs.find()){
-            Object[] row = {doc.getInteger("ID"),doc.getString("Name"),doc.getInteger("Age"),doc.getString("Breed"),doc.getString("Status"),doc.getString("Size")};
+            Object[] row = {doc.getInteger("ID"),doc.getString("Ime"),doc.getInteger("Godine"),doc.getString("Rasa"),doc.getString("Status"),doc.getString("Velicina")};
             tableModel.addRow(row);
         }
 
@@ -85,4 +150,5 @@ public class PawPalGUI {
         frame.setVisible(true);
 
     }
+
 }
