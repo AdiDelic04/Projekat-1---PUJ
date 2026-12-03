@@ -9,6 +9,9 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class PawPalGUI {
     private JPanel panel1;
@@ -123,6 +126,80 @@ public class PawPalGUI {
                     dogs.updateOne(Filters.eq("ID",udomi_id), Updates.set("Status","Udomljen"));
                     osvjeziTabelu();
                     break;
+                }
+            }
+        });
+        azurirajButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                while(true){
+                    String azuriraj_id_unos = JOptionPane.showInputDialog("Unesite ID psa kojeg zelite azurirati!");
+                    if(azuriraj_id_unos == null){
+                        break;
+                    }
+                    if(azuriraj_id_unos.isEmpty()){
+                        JOptionPane.showMessageDialog(null,"ID nije unesen!");
+                        continue;
+                    }
+                    int azuriraj_id;
+                    try {
+                        azuriraj_id = Integer.parseInt(azuriraj_id_unos);
+                    } catch(NumberFormatException ex){
+                        JOptionPane.showMessageDialog(null,"Unesite ID");
+                        continue;
+                    }
+                    int potvrda = JOptionPane.showConfirmDialog(null,"Jeste li sigurni da zelite azurirati ovog psa?");
+                    if(potvrda != JOptionPane.YES_NO_OPTION){
+                        break;
+                    }
+                    new AzurirajPsaGUI(PawPalGUI.this,dogs,azuriraj_id);
+                    osvjeziTabelu();
+                    break;
+                }
+            }
+        });
+        exportButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                int ukupno = 0;
+                int uSklonistu = 0;
+                int udomljeni = 0;
+                int naLijecenju = 0;
+                int mali = 0;
+                int srednji = 0;
+                int veliki = 0;
+
+                for (Document d : dogs.find()){
+                    ukupno++;
+                    String status = d.getString("Status");
+                    String velicina = d.getString("Velicina");
+
+
+                    if("U sklonistu".equals(status)){
+                        uSklonistu++;
+                    }
+                    if("Udomljen".equals(status)){
+                        udomljeni++;
+                    }
+                    if("Na Lijecenju".equals(status)){
+                        naLijecenju++;
+                    }
+                    if("Mali".equals(velicina)){
+                        mali++;
+                    }
+                    if("Srednji".equals(velicina)){
+                        srednji++;
+                    }
+                    if("Veliki".equals(velicina)){
+                        veliki++;
+                    }
+                }
+                String izvjestaj = "Ukupno pasa u sistemu: " + ukupno + "\n" + "U sklonistu: " + uSklonistu + "\n" + "Udomljeni: " + udomljeni + "\n" + "Na lijecenju: " + naLijecenju + "\n" + "Po velicini" + "\n" + "Mali: " + mali + "\n" + "Srednji: " + srednji + "\n" + "Veliki: " + veliki + "\n";
+                try {
+                    Files.writeString(Path.of("izvjestaj.txt"), izvjestaj);
+                    JOptionPane.showMessageDialog(panel1, "Izvjestaj je upisan u izvjestaj.txt fajl");
+                } catch(IOException ex) {
+                    JOptionPane.showMessageDialog(panel1,"Greska pri exportu u izvjestaj.txt");
                 }
             }
         });
