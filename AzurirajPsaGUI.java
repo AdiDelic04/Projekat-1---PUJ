@@ -22,7 +22,7 @@ public class AzurirajPsaGUI {
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         frame.setVisible(true);
         frame.setSize(700,150);
-
+        // trazi psa sa unesenim ID-em, i onda settuje podatke tog psa za formu, da se mogu mijenjati kasnije.
         Document pas = dogs.find(Filters.eq("ID",id)).first();
         if(pas != null){
             textAzurirajIme.setText(pas.getString("Ime"));
@@ -31,6 +31,7 @@ public class AzurirajPsaGUI {
             comboAzurirajStatus.setSelectedItem(pas.getString("Status"));
             comboAzurirajVelicinu.setSelectedItem(pas.getString("Velicina"));
         }
+        // Azurira nove podatke.
         azurirajButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -52,6 +53,7 @@ public class AzurirajPsaGUI {
                 frame.dispose();
             }
         });
+        // vraca na pawpalgui kada kliknemo cancel button
         cancelButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {

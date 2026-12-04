@@ -64,6 +64,7 @@ public class PawPalGUI {
                         .append("Velicina",velicina);
 
                 dogs.insertOne(dodaj);
+                DnevnikAktivnosti.upisuDnevnik("DODAN - ID:" + id + " IME:" + ime);
                 osvjeziTabelu();
                 textIme.setText("");
                 textRasa.setText("");
@@ -94,12 +95,16 @@ public class PawPalGUI {
                     if(potvrda != JOptionPane.YES_NO_OPTION){
                         break;
                     }
+                    Document dog = dogs.find(Filters.eq("ID",delete_id)).first();
+                    String ime = dog.getString("Ime");
+                    DnevnikAktivnosti.upisuDnevnik("IZBRISAN - ID:" + delete_id + " IME:" + ime);
                     dogs.deleteOne(Filters.eq("ID",delete_id));
                     osvjeziTabelu();
                     break;
                 }
             }
         });
+        // Action listener za udomi button, kuca se ID, i mijenja status psa sa tim ID-em na udomljen.
         udomiButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -123,12 +128,16 @@ public class PawPalGUI {
                     if(potvrda != JOptionPane.YES_NO_OPTION){
                         break;
                     }
+                    Document dog = dogs.find(Filters.eq("ID",udomi_id)).first();
+                    String ime = dog.getString("Ime");
                     dogs.updateOne(Filters.eq("ID",udomi_id), Updates.set("Status","Udomljen"));
+                    DnevnikAktivnosti.upisuDnevnik("UDOMLJEN - ID:" + udomi_id + " IME:" + ime);
                     osvjeziTabelu();
                     break;
                 }
             }
         });
+        // Action listener za Azuriraj button, kuca se ID, otvara se azurirajpsagui form gdje mozemo mijenjati podatke o psu sa tim ID-em
         azurirajButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -152,12 +161,16 @@ public class PawPalGUI {
                     if(potvrda != JOptionPane.YES_NO_OPTION){
                         break;
                     }
+                    Document dog = dogs.find(Filters.eq("ID",azuriraj_id)).first();
+                    String ime = dog.getString("Ime");
+                    DnevnikAktivnosti.upisuDnevnik("AZURIRAN - ID:" + azuriraj_id + " IME:" + ime);
                     new AzurirajPsaGUI(PawPalGUI.this,dogs,azuriraj_id);
                     osvjeziTabelu();
                     break;
                 }
             }
         });
+        // Action listener za export button, increasa varijable dok prolazi kroz collection i zapisuje u izvjestaj.txt
         exportButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
